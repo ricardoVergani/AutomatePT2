@@ -1,4 +1,6 @@
-import csv, time
+import time
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -103,9 +105,20 @@ def exibir(produtos, rotulo):
         print(f"        {p['link']}")
  
  
-def salvar_csv(produtos, nome):
-    with open(f"{nome}.csv", "w", newline="", encoding="utf-8") as f:
-        csv.DictWriter(f, fieldnames=["titulo", "preco", "link"]).writerows(produtos)
+def salvar_xlsx(produtos, nome):
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["preco", "nome", "link"])
+    for cell in ws[1]:
+        cell.font = Font(bold=True, color="FFFFFF", name="Arial")
+        cell.fill = PatternFill("solid", start_color="2D6A4F")
+        cell.alignment = Alignment(horizontal="center")
+    for p in produtos:
+        ws.append([p["preco"], p["titulo"], p["link"]])
+    ws.column_dimensions["A"].width = 15
+    ws.column_dimensions["B"].width = 55
+    ws.column_dimensions["C"].width = 60
+    wb.save(f"{nome}.xlsx")
  
  
 def main():
@@ -117,9 +130,9 @@ def main():
     rum        = filtro_rum(todos)
     carta_ouro = filtro_carta_ouro(rum)
  
-    salvar_csv(todos,       "todos")
-    salvar_csv(rum,         "filtro_rum")
-    salvar_csv(carta_ouro,  "filtro_carta_ouro")
+    salvar_xlsx(todos,       "todos")
+    salvar_xlsx(rum,         "filtro_rum")
+    salvar_xlsx(carta_ouro,  "filtro_carta_ouro")
  
     exibir(todos,       "TODOS")
     exibir(rum,         "FILTRO 1 - RUM")
