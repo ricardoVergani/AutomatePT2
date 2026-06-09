@@ -9,8 +9,6 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
  
 TERMO_BUSCA = "Montilla Rum"
-MAX_PAGINAS = 3
- 
  
 def criar_driver():
     options = Options()
@@ -81,12 +79,13 @@ def proxima_pagina(driver):
  
  
 def coletar_todos(driver):
-    todos = []
-    for pagina in range(1, MAX_PAGINAS + 1):
+    todos, pagina = [], 1
+    while True:
         todos.extend(extrair_produtos_pagina(driver))
         print(f"Pagina {pagina}: {len(todos)} coletados")
-        if pagina < MAX_PAGINAS and not proxima_pagina(driver):
+        if not proxima_pagina(driver):
             break
+        pagina += 1
     return todos
  
  
